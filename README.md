@@ -1,7 +1,10 @@
-# power-watch — power outage schedules and inverter for Hermes Agent
+# power-watch
 
-A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin for Ukraine's power outages. For any number of
-addresses it knows the outage schedule, whether there is power right now, and what your inverter reads.
+![power-watch](docs/power-watch-hero.svg)
+
+Know when the lights go out before they do. **power-watch** gives your [Hermes Agent](https://github.com/NousResearch/hermes-agent) the DTEK outage schedule for every address you care about, tells you whether there is power right now, reads your inverter, and warns you in chat half an hour before an outage.
+
+<p align="center"><img src="docs/power-watch-chat.svg" width="560" alt="/power in Telegram"></p>
 
 Agent tools:
 
@@ -16,7 +19,7 @@ Outage info is free here on purpose: knowing when the lights go out is basic res
 ## Install
 
 ```bash
-cp -r power-watch ~/.hermes/plugins/
+hermes plugins install https://github.com/aidford/hermes-power-watch
 hermes plugins doctor power-watch
 hermes plugins enable power-watch      # restart the gateway afterwards
 ```
