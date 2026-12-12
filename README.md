@@ -12,6 +12,8 @@ Agent tools:
 - `power_now`: is there power right now by the schedule, and is an outage going on.
 - `inverter_status`: mode (grid or battery), grid voltage, load, battery charge and current.
 
+The bot's replies are in Russian for now; English is welcome as a pull request.
+
 Plus the slash command `/power` (power and inverter now, no model call) and optional notifications before an outage.
 
 Outage info is free here on purpose: knowing when the lights go out is basic resilience, not a paid feature.
@@ -27,11 +29,11 @@ hermes plugins enable power-watch      # restart the gateway afterwards
 ## Settings (`plugins.entries.power-watch.settings` in `config.yaml`)
 
 ```yaml
-places:
-  - {id: home, label: "Дом", profiles: [me], provider: dtek, region: dnem,
+places:   # city, street and house exactly as on the DTEK site (in Ukrainian)
+  - {id: home, label: "Home", profiles: [me], provider: dtek, region: dnem,
      city: "м. Дніпро", street: "вул. Прикладна", house: "1", group: GPV1.1, transport: ssh_browser, ssh_host: mypc}
 inverters:
-  - {id: inv, label: "Инвертор", place: home, profiles: [me], adapter: ssh_text,
+  - {id: inv, label: "Inverter", place: home, profiles: [me], adapter: ssh_text,
      ssh_host: inverter-pc, command: "home 'inverter'", format: home-cli}
 recipients: {me: ["telegram:<chat id>"]}
 notify: false
@@ -60,11 +62,5 @@ A new power company (Yasno, for example) is a module in `providers/` with `fetch
 ## Ready-made assistant
 
 This plugin comes from [Aidford](https://aidford.com/?utm_source=github&utm_medium=readme&utm_campaign=power-watch), a ready-made assistant built on Hermes Agent that connects to your computer, phone, home and tasks. If you'd rather not assemble Hermes yourself, start there. It is a private pilot for now.
-
----
-
-**По-русски.** Плагин Гермеса: графики отключений света ДТЭК по любым адресам, что со светом сейчас, показания
-инвертора, команда `/power` и уведомления перед отключением. Информация о свете бесплатна: это базовая
-незламність. Настройки и примеры выше.
 
 License: MIT.
