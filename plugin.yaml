@@ -1,0 +1,62 @@
+name: power-watch
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: "Свет и инвертор: графики отключений по любым адресам (ДТЭК, другие операторы через адаптеры), что сейчас со светом, показания инвертора. Адреса, люди и получатели — в настройках."
+author: librevlad
+license: MIT
+kind: standalone
+tags: [power, dtek, inverter, ukraine]
+provides_tools:
+  - power_schedule
+  - power_now
+  - inverter_status
+provides_hooks: []
+requires_env: []
+python_dependencies: []
+config_schema:
+  places:
+    type: list
+    default: []
+    label: "Адреса"
+    description: "Список адресов: id, label, profiles (кто следит), provider (dtek), region (oem, dnem, kem, krem, dem) или site, city, street, house, group (если сайт не дал очередь), transport (direct или ssh_browser), ssh_host."
+  inverters:
+    type: list
+    default: []
+    label: "Инверторы"
+    description: "Список инверторов: id, label, place (id адреса), profiles, adapter (ssh_text), ssh_host, command, format (home-cli)."
+  recipients:
+    type: dict
+    default: {}
+    label: "Получатели уведомлений"
+    description: "Кому слать по людям: {me: [telegram:<chat id>], partner: [...]}. Используется только при включённых уведомлениях."
+  notify:
+    type: bool
+    default: false
+    label: "Уведомления включены"
+    description: "Выключено: плагин только отвечает на вопросы. Включение — отдельное решение владельца."
+  warn_minutes:
+    type: int
+    default: 30
+    label: "Предупреждать за, минут"
+  cache_minutes:
+    type: int
+    default: 30
+    label: "Сколько минут график считается свежим"
+  inverter_cache_minutes:
+    type: int
+    default: 5
+    label: "Сколько минут показание инвертора считается свежим"
+  ssh_config:
+    type: str
+    default: "~/.hermes/collectors/ssh/config"
+    label: "Файл ssh-конфига для удалённых адаптеров"
+  quiet_hours:
+    type: str
+    default: "23:00-07:00"
+    label: "Тихие часы"
+    description: "Ночью не пишем: изменения графика придут утром одним сообщением, ночью — только низкий заряд батареи. Пусто — без тихих часов."
+  inverter_alerts:
+    type: dict
+    default: {battery_steps: [50, 30, 20, 10], grid_low: 190, grid_high: 250, temp_high: 60, load_high: 80, nolink_after: 6, quiet_battery_step: 20}
+    label: "Пороги тревог инвертора"
