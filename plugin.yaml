@@ -13,13 +13,13 @@ provides_tools:
   - inverter_status
 provides_hooks: []
 requires_env: []
-python_dependencies: []
+python_dependencies: [tzdata]
 config_schema:
   places:
     type: list
     default: []
     label: "Адреса"
-    description: "Список адресов: id, label, profiles (кто следит), provider (dtek), region (oem, dnem, kem, krem, dem) или site, city, street, house, group (если сайт не дал очередь), transport (direct или ssh_browser), ssh_host."
+    description: "Список адресов: id, label, profiles (кто следит), provider (dtek), region (oem, dnem, kem, krem, dem) или site, city, street, house, group (если сайт не дал очередь), transport (direct; ssh_browser требует отдельно поставляемого согласованного скрипта), ssh_host."
   inverters:
     type: list
     default: []
