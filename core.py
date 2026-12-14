@@ -75,7 +75,16 @@ class Store:
                                              prefix=p.name + ".", suffix=".tmp", delete=False) as fh:
                 tmp = Path(fh.name)
                 json.dump(data, fh, ensure_ascii=False)
-            os.replace(tmp, p)
+            # Windows may briefly deny replacement while another writer/reader holds a handle.
+            deadline = time.monotonic() + 2
+            while True:
+                try:
+                    os.replace(tmp, p)
+                    break
+                except OSError as exc:
+                    if os.name != "nt" or getattr(exc, "winerror", None) not in (5, 32, 33) or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.02)
         finally:
             if tmp is not None:
                 tmp.unlink(missing_ok=True)
