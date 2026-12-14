@@ -52,7 +52,7 @@ def fetch_direct(place: dict, site: str) -> dict:
     page = op.open(site + "/ua/shutdowns", timeout=40).read().decode("utf-8", "replace")
     m = re.search(r'name="csrf-token" content="([^"]+)"', page)
     if not m:
-        raise RuntimeError("нет csrf-токена (защита сайта или новая вёрстка); попробуйте transport: ssh_browser")
+        raise RuntimeError("нет csrf-токена (защита сайта или новая вёрстка); используйте согласованный источник данных")
     req = urllib.request.Request(site + "/ua/ajax", data=urllib.parse.urlencode(_form(place)).encode(), headers={
         "X-CSRF-Token": m.group(1), "X-Requested-With": "XMLHttpRequest", "Referer": site + "/ua/shutdowns"})
     return json.loads(op.open(req, timeout=40).read())
@@ -63,7 +63,9 @@ def fetch_browser(place: dict, site: str, settings: dict) -> dict:
     if not host:
         raise ValueError(f"у адреса {place.get('id')} transport ssh_browser, но нет ssh_host")
     cfg = os.path.expanduser(settings.get("ssh_config") or "~/.ssh/config")
-    js = (REMOTE / "dtek_getHomeNum.js").read_text()
+    if not (REMOTE / "eval.ps1").is_file():
+        raise RuntimeError("ssh_browser недоступен: remote/eval.ps1 отсутствует; нужен согласованный источник данных")
+    js = (REMOTE / "dtek_getHomeNum.js").read_text(encoding="utf-8")
     js = js.replace("__CITY__", json.dumps(place["city"], ensure_ascii=False)).replace(
         "__STREET__", json.dumps(place["street"], ensure_ascii=False))
     ssh = ["-F", cfg, "-q", "-o", "ConnectTimeout=10", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes"]
@@ -97,11 +99,15 @@ def fetch(place: dict, settings: dict) -> dict:
         raise RuntimeError(f"сайт не знает дом «{place['house']}» на улице «{place['street']}»")
     reasons = home.get("sub_type_reason") or []
     group = reasons[0] if reasons else place.get("group")
+    if not group:
+        raise RuntimeError("сайт не вернул очередь и group не задана")
     days = {}
     if group:
         for ts, groups in ((d.get("fact") or {}).get("data") or {}).items():
             if group in groups:
                 days[datetime.fromtimestamp(int(ts), TZ).strftime("%Y-%m-%d")] = halves(groups[group])
+    if not days:
+        raise RuntimeError("сайт не вернул график указанной очереди")
     cur = None
     if home.get("start_date") or home.get("end_date"):
         cur = {"type": home.get("sub_type") or "отключение", "start": home.get("start_date", ""),

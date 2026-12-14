@@ -26,12 +26,14 @@ hermes plugins doctor power-watch
 hermes plugins enable power-watch      # restart the gateway afterwards
 ```
 
+On Windows, Python needs the IANA time-zone database (`tzdata`) if it is not already available. Install it in the plugin runtime before use.
+
 ## Settings (`plugins.entries.power-watch.settings` in `config.yaml`)
 
 ```yaml
 places:   # city, street and house exactly as on the DTEK site (in Ukrainian)
-  - {id: home, label: "Home", profiles: [me], provider: dtek, region: dnem,
-     city: "м. Дніпро", street: "вул. Прикладна", house: "1", group: GPV1.1, transport: ssh_browser, ssh_host: mypc}
+  - {id: home, label: "Home", profiles: [me], provider: dtek, region: oem,
+     city: "м. Одеса", street: "вул. Прикладна", house: "1", group: GPV1.1, transport: direct}
 inverters:
   - {id: inv, label: "Inverter", place: home, profiles: [me], adapter: ssh_text,
      ssh_host: inverter-pc, command: "home 'inverter'", format: home-cli}
@@ -41,10 +43,9 @@ notify: false
 
 - `region`: a DTEK regional site (`oem`, `dnem`, `kem`, `krem`, `dem`), or `site` with the address of one. `city`,
   `street` and `house` are written as on the DTEK site. `group` is your queue, used when the site does not return one.
-- `transport`: `direct` (plain HTTP from the Hermes box) or `ssh_browser` (headless Edge on a Windows machine over ssh,
-  for sites behind bot protection, such as `dnem`).
-- Tested on `oem` (direct) and `dnem` (through the browser). `kem`, `krem` and `dem` run on the same DTEK engine but
-  have not been tested.
+- `transport: direct` uses HTTP from the Hermes box. If a site does not permit access, use an authorized data source.
+- Legacy `ssh_browser` requires a separately supplied, authorized `remote/eval.ps1`; it is not bundled and is unavailable in a fresh installation. The plugin retains the last known schedule and reports the failure.
+- Historical direct testing was on `oem`; other sites are not verified by this release.
 - `notify` is off by default: the plugin only answers questions until you turn it on. Quiet hours (23:00–07:00 by
   default) hold schedule changes until morning; only a low battery gets through at night.
 
